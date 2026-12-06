@@ -1,0 +1,21 @@
+node_modules/
+**/node_modules/
+.next/
+**/.next/
+dist/
+**/dist/
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.docker.example
+.DS_Store
+
+# Temporary & agent scratch
+.claude/
+scripts_gen/
+output/
+*.py
+
+# Database backups taken before destructive cleanups — never commit.
+backups/

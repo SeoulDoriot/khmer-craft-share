@@ -1,0 +1,244 @@
+<div class="onboarding-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/" aria-label="KhmerCraft Seller home">
+      <span class="brand-mark"><kc-icon name="leaf" [size]="17" /></span><span>KhmerCraft <small>Seller</small></span>
+    </a>
+    <div class="topbar-actions">
+      @if (user()) { <span class="account-chip"><kc-icon name="user" [size]="15" /> {{ user()!.name }}</span> }
+      <a class="exit-link" routerLink="/">Save & exit</a>
+    </div>
+  </header>
+
+    <div class="progress-line" aria-hidden="true"><span [style.width.%]="progressPercent()"></span></div>
+    <div class="workspace" [class.design-workspace]="step() === 2">
+      <aside class="journey-panel">
+        <span class="journey-glow" aria-hidden="true"></span>
+        <div class="journey-intro">
+          <p class="eyebrow"><kc-icon name="sparkles" [size]="13" /> Seller setup</p>
+          <h1>@if (isAdditionalStore()) { Grow with <em>another store</em> } @else { Let’s build your <em>dream store</em> }</h1>
+          <p class="journey-copy">Turn what you love making into a business people across Cambodia can discover. It takes about five minutes.</p>
+        </div>
+        <nav class="steps" aria-label="Store setup progress" [style.--i]="step() - 1">
+          <span class="steps-indicator" aria-hidden="true"></span>
+          @for (item of progress; track item.step) {
+            <button type="button" [attr.aria-current]="step() === item.step ? 'step' : null" [class.current]="step() === item.step" [class.complete]="step() > item.step" [disabled]="item.step >= step()" (click)="goTo(item.step)">
+              <span class="step-number">@if (step() > item.step) { <kc-icon name="check" [size]="13" /> } @else { {{ item.step }} }</span>
+              <span><strong>{{ item.label }}</strong><small>{{ item.hint }}</small></span>
+            </button>
+          }
+        </nav>
+        <div class="account-note">
+          <span class="note-icon"><kc-icon name="lightbulb" [size]="17" /></span>
+          <p><strong>{{ guide().title }}</strong><span>{{ guide().message }}</span></p>
+        </div>
+        <ul class="journey-perks">
+          <li><kc-icon name="check" [size]="12" /> Free to start</li>
+          <li><kc-icon name="check" [size]="12" /> No card needed</li>
+          <li><kc-icon name="check" [size]="12" /> Edit anytime</li>
+        </ul>
+      </aside>
+
+      <main class="form-panel">
+        @if (step() === 1) {
+          <section class="step-content compact">
+            <div class="section-heading"><p class="step-kicker"><span>01</span> Store essentials</p><h2>Every great store starts with <em>a name.</em></h2><p>Tell us who you are and where you work from. This is how buyers across Cambodia will find, trust and remember you.</p></div>
+            <div class="form-grid">
+              <label class="field full" [class.invalid]="fieldError('storeName')">
+                <span>Store name <b>*</b></span><input [(ngModel)]="form.storeName" (ngModelChange)="saveDraft()" name="storeName" maxlength="120" placeholder="e.g. Sothy Home & Living" autocomplete="organization" />
+                @if (fieldError('storeName')) { <small class="error">{{ fieldError('storeName') }}</small> }
+              </label>
+              <label class="field" [class.invalid]="fieldError('category')">
+                <span>Main category <b>*</b></span>
+                <div class="combobox">
+                  <input
+                    type="text"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-controls="category-listbox"
+                    [attr.aria-expanded]="categoryMenuOpen()"
+                    [ngModel]="categoryQuery()"
+                    (ngModelChange)="onCategoryInput($event)"
+                    (focus)="categoryMenuOpen.set(true)"
+                    (blur)="onCategoryBlur()"
+                    (keydown)="onCategoryKeydown($event)"
+                    name="category"
+                    placeholder="Type or choose a category"
+                    autocomplete="off"
+                  />
+                  @if (categoryMenuOpen()) {
+                    <ul class="combobox-menu" id="category-listbox" role="listbox">
+                      @for (category of filteredCategories(); track category) {
+                        <li role="option" [attr.aria-selected]="form.category === category">
+                          <button type="button" [class.active]="form.category === category" (click)="selectCategory(category)">{{ category }}</button>
+                        </li>
+                      } @empty {
+                        <li class="combobox-empty">No matching category</li>
+                      }
+                    </ul>
+                  }
+                </div>
+                @if (fieldError('category')) { <small class="error">{{ fieldError('category') }}</small> }
+              </label>
+              <label class="field" [class.invalid]="fieldError('location')">
+                <span>Operating location <b>*</b></span><select [(ngModel)]="form.location" (ngModelChange)="saveDraft()" name="location"><option value="" disabled>Select a province</option>@for (location of locations; track location) { <option [value]="location">{{ location }}</option> }</select>
+                @if (fieldError('location')) { <small class="error">{{ fieldError('location') }}</small> }
+              </label>
+              <label class="field full" [class.invalid]="fieldError('phoneNumber')">
+                <span>Store contact number <b>*</b></span><div class="input-with-prefix"><span>KH +855</span><input [(ngModel)]="form.phoneNumber" (ngModelChange)="saveDraft()" name="phoneNumber" placeholder="12 345 678" inputmode="tel" autocomplete="tel" /></div>
+                <small>Only shown to KhmerCraft support unless you choose to publish it later.</small>@if (fieldError('phoneNumber')) { <small class="error">{{ fieldError('phoneNumber') }}</small> }
+              </label>
+            </div>
+            @if (nameTip(); as tip) {
+              <div class="ai-tip" [class]="tip.tone">
+                <span class="ai-light" aria-hidden="true"></span>
+                <p><strong>Smart suggestion</strong><span>{{ tip.message }}</span></p>
+              </div>
+            }
+          </section>
+        }
+
+        @if (step() === 2) {
+          <section class="step-content storefront-step">
+            <div class="storefront-layout">
+              <div class="storefront-controls">
+                <div class="section-heading"><p class="step-kicker"><span>02</span> Your storefront</p><h2>Make it <em>unmistakably yours.</em></h2><p>Pick a look, a color and share your story. Watch your storefront come to life as you go.</p></div>
+                <div class="design-field">
+                  <div class="control-head"><p class="control-num">1. Choose a store style</p><p class="control-desc">Each style gives a different look and feel. You can preview it on the right.</p></div>
+                  <div class="style-options">
+                    @for (style of styles; track style.id) {
+                      <button type="button" class="style-option" [class.selected]="appearance().style === style.id" [attr.aria-pressed]="appearance().style === style.id" (click)="setAppearance({ style: style.id })">
+                        <span class="style-thumbnail" [attr.data-style]="style.id" aria-hidden="true">
+                          @if (appearance().style === style.id) { <i class="style-check"><kc-icon name="check" [size]="13" /></i> }
+                        </span>
+                        <strong>{{ style.name }}</strong>
+                        <small>{{ style.detail }}</small>
+                      </button>
+                    }
+                  </div>
+                </div>
+                <div class="design-field">
+                  <div class="control-head"><p class="control-num">2. Choose a brand color</p><p class="control-desc">This color will be used for buttons and highlights.</p></div>
+                  <div class="color-options">
+                    @for (color of colors; track color.value) {
+                      <button type="button" class="color-swatch" [style.background]="color.value" [class.selected]="appearance().brandColor === color.value" [attr.aria-label]="color.name" [attr.title]="color.name" [attr.aria-pressed]="appearance().brandColor === color.value" (click)="setAppearance({ brandColor: color.value })">
+                        @if (appearance().brandColor === color.value) { <kc-icon name="check" [size]="17" /> }
+                      </button>
+                    }
+                  </div>
+                </div>
+                <hr class="control-divider" />
+                <label class="field about-control">
+                  <div class="control-head"><p class="control-num">3. About your store <small>(optional)</small></p><p class="control-desc">Add a short description to tell buyers what makes your store special.</p></div>
+                  <textarea [(ngModel)]="form.storeDescription" (ngModelChange)="saveDraft()" name="storeDescription" maxlength="200" placeholder="e.g. Handmade crafts, modern fashion, or authentic Khmer products..."></textarea>
+                  <div class="field-meta right"><span>{{ form.storeDescription.length }}/200</span></div>
+                </label>
+                @if (fieldError('storeDescription')) { <p class="error" role="alert">{{ fieldError('storeDescription') }}</p> }
+                @if (imageError()) { <p class="error" role="alert">{{ imageError() }}</p> }
+                @if (draftError()) { <p class="error" role="status">{{ draftError() }}</p> }
+              </div>
+              <div class="live-preview-panel">
+                <input #coverInput type="file" hidden accept="image/jpeg,image/png,image/webp" (change)="changeImage($event, 'cover')" />
+                <input #logoInput type="file" hidden accept="image/jpeg,image/png,image/webp" (change)="changeImage($event, 'logo')" />
+                <div class="preview-stage">
+                  <div class="preview-stage-copy"><span class="live-dot"></span><span>Live storefront</span><small>iPhone preview</small></div>
+                  <div class="device-frame">
+                    <span class="device-island" aria-hidden="true"></span>
+                    <article class="live-storefront" [attr.data-style]="appearance().style" [style.--brand]="brandColor()" [style.font-family]="previewFont()" aria-label="Live storefront preview">
+                  <div class="storefront-navbar"><span class="storefront-brand"><i class="storefront-brand-mark"><kc-icon name="leaf" [size]="14" /></i>KhmerCraft</span><span class="storefront-navbar-icons"><kc-icon name="search" [size]="16" /><kc-icon name="cart" [size]="16" /><span class="storefront-menu" aria-hidden="true"><i></i><i></i><i></i></span></span></div>
+                  <button type="button" class="storefront-cover image-edit" (click)="coverInput.click()" aria-label="Change cover">
+                    @if (cover()) { <img [src]="cover()" alt="Your store cover" /> }
+                    @else { <span class="cover-art" aria-hidden="true"><i></i><b></b></span> }
+                    <span class="image-edit-label"><kc-icon name="image" [size]="14" /> Change cover</span>
+                  </button>
+                  <div class="storefront-identity">
+                    <button type="button" class="storefront-logo image-edit" (click)="logoInput.click()" aria-label="Change logo">
+                      @if (logo()) { <img [src]="logo()" alt="Your store logo" /> }
+                      @else { <span>{{ storeInitials() }}</span> }
+                      <i class="logo-edit-badge"><kc-icon name="edit" [size]="10" /></i>
+                      <span class="image-edit-label">Change logo</span>
+                    </button>
+                    <div class="storefront-identity-row">
+                      <div>
+                        <h3>{{ form.storeName || 'Your store name' }}</h3>
+                        <p class="storefront-meta"><kc-icon name="store" [size]="11" /> {{ form.category || 'Your category' }}<span aria-hidden="true"> · </span>{{ form.location || 'Cambodia' }}</p>
+                        @if (form.storeDescription.trim()) { <p class="storefront-bio">{{ form.storeDescription }}</p> }
+                      </div>
+                      <button type="button" class="follow-btn">Follow</button>
+                    </div>
+                  </div>
+                  <nav class="storefront-nav" aria-label="Preview navigation">
+                    <button type="button" [class.active]="previewTab() === 'home'" [attr.aria-current]="previewTab() === 'home' ? 'page' : null" (click)="previewTab.set('home')">Home</button>
+                    <button type="button" [class.active]="previewTab() === 'about'" [attr.aria-current]="previewTab() === 'about' ? 'page' : null" (click)="previewTab.set('about')">About</button>
+                    <button type="button" [class.active]="previewTab() === 'contact'" [attr.aria-current]="previewTab() === 'contact' ? 'page' : null" (click)="previewTab.set('contact')">Contact</button>
+                  </nav>
+                  @if (previewTab() === 'home') {
+                    <div class="preview-product">
+                      <span class="preview-product-image"><img [src]="previewProduct().image" [alt]="previewProduct().name" /></span>
+                      <div class="preview-product-body">
+                        <p class="preview-product-eyebrow">Preview product</p>
+                        <h4>{{ previewProduct().name }}</h4>
+                        <p class="preview-product-price">{{ '$' + previewProduct().price }}</p>
+                        <p class="preview-product-desc">{{ previewProduct().description }}</p>
+                      </div>
+                      <span class="preview-product-cart" aria-hidden="true"><kc-icon name="cart" [size]="15" /></span>
+                    </div>
+                    <div class="preview-note"><kc-icon name="info" [size]="14" /><p>This is a sample product based on your category. Your products will appear here after you add them.</p></div>
+                  }
+                  @if (previewTab() === 'about') {
+                    <div class="preview-about">
+                      <h4>About {{ form.storeName || 'this store' }}</h4>
+                      <p>{{ form.storeDescription || 'Every store has a story. Add yours in step 2 to help buyers get to know you.' }}</p>
+                    </div>
+                  }
+                  @if (previewTab() === 'contact') {
+                    <div class="preview-contact">
+                      <p><kc-icon name="store" [size]="14" /> {{ form.location || 'Cambodia' }}</p>
+                      <p><kc-icon name="info" [size]="14" /> {{ form.phoneNumber ? '+855 ' + form.phoneNumber : 'Contact number not added yet' }}</p>
+                    </div>
+                  }
+                    </article>
+                  </div>
+                  <div class="preview-stage-glow" aria-hidden="true"></div>
+                </div>
+                @if (imageLoading()) { <p class="preview-help" role="status">Preparing your image…</p> }
+              </div>
+            </div>
+          </section>
+        }
+
+        @if (step() === 3) {
+          <section class="step-content plan-step">
+            <div class="section-heading"><p class="step-kicker"><span>03</span> Choose a plan</p><h2>A plan that <em>grows with you.</em></h2><p>Start free today and upgrade whenever your business is ready. Each store has its own plan, so another store can use a different one.</p></div>
+            <div class="plan-grid">
+              @for (plan of plans; track plan.key) {
+                <button type="button" class="plan-card" [class.selected]="selectedPlan() === plan.key" (click)="selectPlan(plan.key)">
+                  <span class="plan-select"><i></i>@if (plan.badge) { <b>{{ plan.badge }}</b> }</span><span class="plan-title">{{ plan.name }}</span><span class="plan-price"><strong>${{ plan.price }}</strong><small>/ month</small></span><span class="plan-description">{{ plan.description }}</span><span class="plan-divider"></span><span class="plan-features">@for (feature of plan.features; track feature) { <span><kc-icon name="check" [size]="13" /> {{ feature }}</span> }</span>
+                </button>
+              }
+            </div>
+            <div class="billing-truth"><kc-icon name="info" [size]="17" /><p><strong>No surprise charge.</strong><span>Starter is free. For Growth or Professional, KhmerCraft confirms ABA/KHQR billing separately before collecting payment.</span></p></div>
+          </section>
+        }
+
+        @if (step() === 4) {
+          <section class="step-content review-step">
+            <div class="section-heading"><p class="step-kicker"><span>04</span> Review & launch</p><h2>One last look <em>before you launch.</em></h2><p>@if (selectedPlan() === 'STARTER') { Everything looks good? Your free store goes live the moment you create it. } @else { Create your store first, then securely confirm your {{ currentPlan().name }} plan with ABA. }</p></div>
+            <div class="review-layout">
+              <div class="review-main">
+                <article class="review-card"><header><span>Store details</span><button type="button" (click)="goTo(1)">Edit</button></header><dl><div><dt>Name</dt><dd>{{ form.storeName }}</dd></div><div><dt>Category</dt><dd>{{ form.category }}</dd></div><div><dt>Location</dt><dd>{{ form.location }}</dd></div><div><dt>Contact</dt><dd>+855 {{ form.phoneNumber }}</dd></div></dl></article>
+                <article class="review-card"><header><span>Store story</span><button type="button" (click)="goTo(2)">Edit</button></header><p>{{ form.storeDescription }}</p></article>
+                <article class="review-card billing-card"><header><span>Plan & billing</span><button type="button" (click)="goTo(3)">Edit</button></header><div class="chosen-plan"><span><strong>{{ currentPlan().name }}</strong><small>{{ currentPlan().description }}</small></span><b>${{ currentPlan().price }}<small>/mo</small></b></div>
+                  @if (selectedPlan() === 'STARTER') { <div class="payment-row"><span class="payment-icon"><kc-icon name="check" [size]="15" /></span><p><strong>No payment required</strong><small>Your free plan starts when the store is created.</small></p></div> } @else { <div class="payment-row"><span class="payment-icon khqr">KH</span><p><strong>Secure ABA / KHQR payment</strong><small>We’ll open an ABA QR next. Your plan activates automatically when ABA confirms the payment.</small></p></div> }
+                </article>
+                <label class="terms-check" [class.invalid]="fieldError('terms')"><input type="checkbox" [ngModel]="termsAccepted()" (ngModelChange)="updateTerms($event)" name="terms" /><span><i><kc-icon name="check" [size]="12" /></i>I agree to the <a routerLink="/terms" target="_blank">Seller Terms</a> and marketplace return policy.</span></label>
+                @if (fieldError('terms')) { <small class="error terms-error">{{ fieldError('terms') }}</small> } @if (submitError()) { <div class="submit-error"><kc-icon name="alert" [size]="18" />{{ submitError() }}</div> }
+              </div>
+              <aside class="summary-card"><p class="summary-label">{{ selectedPlan() === 'STARTER' ? 'Due today' : 'Plan total' }}</p><strong>${{ currentPlan().price.toFixed(2) }}</strong><span>{{ currentPlan().name }} plan · {{ selectedPlan() === 'STARTER' ? 'free forever' : '30 days' }}</span><ul><li><kc-icon name="check" [size]="13" />Storefront created immediately</li><li><kc-icon name="check" [size]="13" />Add products from dashboard</li><li><kc-icon name="shield" [size]="13" />Verification remains separate</li></ul><button type="button" class="primary wide" [disabled]="submitting()" (click)="createStore()">{{ submitting() ? 'Creating your store…' : (selectedPlan() === 'STARTER' ? 'Create my store' : 'Create store & pay with ABA') }} <span>→</span></button><small>{{ selectedPlan() === 'STARTER' ? 'You can edit store details after creation.' : 'Your plan activates only after ABA confirms payment.' }}</small></aside>
+            </div>
+          </section>
+        }
+
+        <footer class="form-actions">@if (step() > 1) { <button type="button" class="back-button" (click)="back()">← Back</button> } @else { <span></span> } @if (step() < 4) { <div class="footer-continue"><button type="button" class="primary" (click)="next()">Continue <span>→</span></button>@if (step() === 2) { <small class="draft-caption">We'll save this as a draft.</small> }</div> }</footer>
+      </main>
+    </div>
+</div>

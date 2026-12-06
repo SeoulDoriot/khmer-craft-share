@@ -1,0 +1,340 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+
+  /* Default colourway (sign-in): the storefront's terracotta. Every variant
+     below overrides only these five tokens, so the weave geometry is written
+     once and each screen simply gets dyed a different colour. */
+  --weave-top: #933724;
+  --weave-mid: #74271a;
+  --weave-deep: #481610;
+  --weave-thread: 255, 248, 236;
+  --weave-accent: #f0ca80;
+}
+
+:host([data-variant='create']) {
+  --weave-top: #a85c22;
+  --weave-mid: #833c17;
+  --weave-deep: #4d2110;
+  --weave-accent: #f7d89a;
+}
+
+:host([data-variant='recover']),
+:host([data-variant='security']) {
+  --weave-top: #2f5b46;
+  --weave-mid: #21432f;
+  --weave-deep: #11261c;
+  --weave-accent: #b9d9b6;
+}
+
+:host([data-variant='verify']) {
+  --weave-top: #9a6a1c;
+  --weave-mid: #7a4d13;
+  --weave-deep: #43290c;
+  --weave-accent: #ffe1a4;
+}
+
+:host([data-variant='seller']) {
+  --weave-top: #2c4738;
+  --weave-mid: #1d3126;
+  --weave-deep: #0e1c15;
+  --weave-accent: #e0b269;
+}
+
+:host([data-variant='admin']) {
+  --weave-top: #35404a;
+  --weave-mid: #232c33;
+  --weave-deep: #12181c;
+  --weave-thread: 214, 226, 236;
+  --weave-accent: #9db4c6;
+}
+
+.auth-page {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(320px, 0.88fr) minmax(480px, 1.12fr);
+  background: var(--paper);
+}
+
+.story-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(2rem, 4vw, 3.5rem);
+  color: #fff8ec;
+  background: linear-gradient(165deg, var(--weave-top) 0%, var(--weave-mid) 46%, var(--weave-deep) 100%);
+}
+
+/*
+ * A krama — the checkered cotton scarf worn across Cambodia, and the most
+ * widely recognised Khmer textile there is. It replaces the generic diagonal
+ * hatch that used to sit here, which said nothing about where this
+ * marketplace is from.
+ *
+ * Woven rather than drawn: a set of vertical warp bands and an identical set
+ * of horizontal weft bands, both translucent. Where warp crosses weft the two
+ * alphas compound into a darker square on their own, which is exactly how a
+ * real krama's checkerboard is produced — so the pattern is four gradients
+ * and no image asset, and stays crisp at any size.
+ */
+.krama {
+  position: absolute;
+  inset: -10%;
+  z-index: -1;
+  background-image:
+    /* micro weave: individual threads catching the light */
+    repeating-linear-gradient(90deg, rgba(var(--weave-thread), 0.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgba(var(--weave-thread), 0.03) 0 1px, transparent 1px 3px),
+    /* binding stripes: the thin pairs between each check */
+    repeating-linear-gradient(90deg, rgba(var(--weave-thread), 0.07) 0 2px, transparent 2px 23px),
+    repeating-linear-gradient(0deg, rgba(var(--weave-thread), 0.07) 0 2px, transparent 2px 23px),
+    /* the check itself */
+    repeating-linear-gradient(90deg, rgba(var(--weave-thread), 0.085) 0 46px, transparent 46px 92px),
+    repeating-linear-gradient(0deg, rgba(var(--weave-thread), 0.085) 0 46px, transparent 46px 92px);
+  transform: rotate(-8deg);
+  transform-origin: center;
+}
+
+/* Darkens the lower-right so the pattern reads as cloth falling away rather
+   than a flat tile, and keeps the footer marks legible over it. */
+.story-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(118% 88% at 14% 6%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.42) 100%);
+  pointer-events: none;
+}
+
+.brand,
+.mobile-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.75rem;
+  color: var(--weave-accent);
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 250, 240, 0.22);
+  backdrop-filter: blur(10px);
+}
+
+.brand-mark svg {
+  width: 1.8rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.story-copy {
+  margin: auto 0 2rem;
+  max-width: 25rem;
+}
+
+.story-kicker,
+.eyebrow {
+  display: inline-block;
+  color: var(--weave-accent);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.story-copy h2 {
+  color: #fff8ec;
+  max-width: 22rem;
+  margin: 0.9rem 0 1rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 3.4vw, 3.3rem);
+  font-weight: 580;
+  line-height: 1.01;
+  letter-spacing: -0.038em;
+  text-wrap: balance;
+}
+
+.story-copy p {
+  max-width: 24rem;
+  margin: 0;
+  color: rgba(255, 248, 236, 0.8);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+/* Proof points, separated by a woven-looking gold tick rather than a bullet. */
+.story-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.9rem;
+  margin: 0;
+  padding: 1rem 0 0;
+  border-top: 1px solid rgba(var(--weave-thread), 0.16);
+  list-style: none;
+  color: rgba(255, 248, 236, 0.72);
+  font-size: 0.7rem;
+  letter-spacing: 0.015em;
+}
+
+.story-marks li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.story-marks li::before {
+  content: '';
+  width: 1.1rem;
+  height: 0.2rem;
+  border-radius: 1rem;
+  background: var(--weave-accent);
+  opacity: 0.85;
+}
+
+.form-panel {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  /* Vertical padding tracks viewport height so the tallest form (register)
+     still fits on a short laptop screen without the page scrolling. */
+  padding: clamp(1.25rem, 4vh, 3rem) clamp(1.5rem, 5vw, 5rem);
+}
+
+.form-wrap {
+  width: min(100%, 30rem);
+}
+
+.heading {
+  margin-bottom: clamp(1rem, 2.4vh, 1.6rem);
+}
+
+.form-panel .eyebrow {
+  color: var(--color-gold);
+}
+
+.heading h1 {
+  margin: 0.45rem 0 0.55rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 2.5vw, 2.4rem);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+.heading p {
+  /* Reserve two lines on every screen. Login's subtitle wraps to one line and
+     register's to two, so without this the form below them starts at a
+     different height and the page appears to jump when switching. */
+  min-height: 3.2em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.mobile-brand {
+  display: none;
+  color: var(--red);
+}
+
+/* Short windows — a small laptop, or a browser with several toolbars open.
+   Trade some of the heading's presence for fit, so the longest form still
+   never scrolls. */
+@media (max-height: 700px) {
+  .form-panel {
+    padding-block: 1rem;
+  }
+
+  .heading h1 {
+    font-size: clamp(1.55rem, 2vw, 1.85rem);
+  }
+
+  .heading p {
+    font-size: 0.9rem;
+  }
+}
+
+/*
+ * Phones get the weave too, as a short banner rather than nothing at all.
+ * Hiding the panel outright left the mobile screens — which is where most of
+ * this marketplace is actually used — as an unbranded white form that could
+ * belong to any site. A band costs ~7rem and carries the brand mark, the
+ * colourway and the kicker; only the headline, body and proof marks are
+ * dropped, since those are what would push the form below the fold.
+ */
+@media (max-width: 800px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .story-panel {
+    min-height: 0;
+    justify-content: center;
+    gap: 0.85rem;
+    padding: 1.4rem 1.5rem 1.5rem;
+  }
+
+  .story-copy {
+    margin: 0;
+  }
+
+  .story-copy h2,
+  .story-copy p,
+  .story-marks {
+    display: none;
+  }
+
+  .brand {
+    font-size: 1.1rem;
+  }
+
+  .brand-mark {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.6rem;
+  }
+
+  .brand-mark svg {
+    width: 1.45rem;
+  }
+
+  .form-panel {
+    display: block;
+    min-height: 0;
+    padding: 1.75rem 1.5rem 2.5rem;
+  }
+
+  /* The banner now carries the brand, so the in-form copy would be a second
+     KhmerCraft wordmark a few hundred pixels below the first. */
+  .mobile-brand {
+    display: none;
+  }
+
+  .form-wrap {
+    margin: 0 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .krama {
+    transform: none;
+  }
+}
